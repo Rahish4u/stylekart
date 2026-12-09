@@ -18,7 +18,7 @@ function Navbar() {
   const acctRef = useRef(null);
 
   useEffect(() => {
-    api.get('/categories').then((r) => setCats(r.data)).catch(() => {});
+    api.get('/categories').then((r) => setCats(Array.isArray(r.data) ? r.data : [])).catch(() => setCats([]));
     const onScroll = () => setSolid(window.scrollY > 8);
     const onDown = (e) => {
       if (acctRef.current && !acctRef.current.contains(e.target)) setAcct(false);
@@ -66,7 +66,7 @@ function Navbar() {
         <nav className="hidden items-center gap-8 md:flex">
           <Link to="/" className={link}>Home</Link>
           <Link to="/shop" className={link}>Shop</Link>
-          {cats.map((c) => (
+          {(Array.isArray(cats) ? cats : []).map((c) => (
             <Link key={c._id} to={`/shop?category=${c._id}`} className={link}>{c.title}</Link>
           ))}
         </nav>
@@ -134,7 +134,7 @@ function Navbar() {
           <div className="flex flex-col gap-1">
             <button onClick={() => go('/')} className={dd}>Home</button>
             <button onClick={() => go('/shop')} className={dd}>Shop</button>
-            {cats.map((c) => (
+            {(Array.isArray(cats) ? cats : []).map((c) => (
               <button key={c._id} onClick={() => go(`/shop?category=${c._id}`)} className={dd}>{c.title}</button>
             ))}
             <hr className="my-2" />

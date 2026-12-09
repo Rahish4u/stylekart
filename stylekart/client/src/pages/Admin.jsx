@@ -38,18 +38,9 @@ export default function Admin() {
   const [catForm, setCatForm] = useState({ title: '', description: '', image: '' });
 
   const load = () => {
-    api
-      .get("/products/admin/all")
-      .then((r) => setProducts(r.data))
-      .catch(() => {});
-    api
-      .get("/orders")
-      .then((r) => setOrders(r.data))
-      .catch(() => {});
-    api
-      .get("/categories/admin/all")
-      .then((r) => setCats(r.data))
-      .catch(() => {});
+   api.get("/products/admin/all").then((r) => setProducts(Array.isArray(r.data) ? r.data : [])).catch(() => setProducts([]));
+   api.get("/orders").then((r) => setOrders(Array.isArray(r.data) ? r.data : [])).catch(() => setOrders([]));
+    api.get("/categories/admin/all").then((r) => setCats(Array.isArray(r.data) ? r.data : [])).catch(() => setCats([]));
   };
   useEffect(() => {
     load();
@@ -66,19 +57,18 @@ export default function Admin() {
   };
 
   const stats = useMemo(() => {
-    const paid = orders.filter(
-      (o) => o.paymentStatus === "paid" && o.status !== "cancelled",
-    );
-    const live = products.filter((p) => p.isActive);
-    return {
-      revenue: paid.reduce((s, o) => s + o.total, 0),
-      orders: orders.length,
-      pending: orders.filter((o) => ["placed", "confirmed"].includes(o.status))
-        .length,
-      products: live.length,
-      low: live.filter((p) => p.stock <= 5),
-    };
-  }, [orders, products]);
+  const orderList = Array.isArray(orders) ? orders : [];
+  const productList = Array.isArray(products) ? products : [];
+  const paid = orderList.filter((o) => o.paymentStatus === "paid" && o.status !== "cancelled");
+  const live = productList.filter((p) => p.isActive);
+  return {
+    revenue: paid.reduce((s, o) => s + (Number(o.total) || 0), 0),
+    orders: orderList.length,
+    pending: orderList.filter((o) => ["placed", "confirmed"].includes(o.status)).length,
+    products: live.length,
+    low: live.filter((p) => p.stock <= 5),
+  };
+}, [orders, products]);
 
   const openEdit = (p) =>
     setModal({
@@ -176,7 +166,7 @@ export default function Admin() {
                   All products are well stocked.
                 </p>
               )}
-              {stats.low.map((p) => (
+              {(Array.isArray(stats?.low) ? stats.low : []).map((p) => (
                 <div key={p._id} className="mt-3 flex justify-between text-sm">
                   <span>{p.name}</span>
                   <span className="font-medium text-red-600">
@@ -190,7 +180,7 @@ export default function Admin() {
               {orders.length === 0 && (
                 <p className="mt-3 text-sm text-stone-500">No orders yet.</p>
               )}
-              {orders.slice(0, 5).map((o) => (
+              {(Array.isArray(orders) ? orders.slice(0, 5) : []).map((o) => (
                 <div
                   key={o._id}
                   className="mt-3 flex items-center justify-between text-sm"
@@ -236,7 +226,7 @@ export default function Admin() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {products.map((p) => (
+                {(Array.isArray(products) ? products : []).map((p) => (
                   <tr key={p._id}>
                     <td className={td}>
                       <div className="flex items-center gap-3">
@@ -326,7 +316,7 @@ export default function Admin() {
     </form>
 
     <div className="divide-y divide-stone-100 rounded-2xl border border-stone-200">
-      {cats.map((c) => (
+      {(Array.isArray(cats) ? cats : []).map((c) => (
         <div key={c._id} className="flex items-center justify-between gap-4 px-5 py-4 text-sm">
           <div className="flex items-center gap-4">
             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-stone-100">
@@ -388,7 +378,7 @@ export default function Admin() {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {orders.map((o) => (
+              {(Array.isArray(orders) ? orders : []).map((o) => (
                 <tr key={o._id}>
                   <td className={td}>#{o._id.slice(-6).toUpperCase()}</td>
                   <td className={td}>
@@ -471,9 +461,7 @@ export default function Admin() {
               className={input}
             >
               <option value="">Select category</option>
-              {cats
-                .filter((c) => c.isActive)
-                .map((c) => (
+              {(Array.isArray(cats) ? cats.filter((c) => c.isActive) : []).map((c) => (
                   <option key={c._id} value={c._id}>
                     {c.title}
                   </option>

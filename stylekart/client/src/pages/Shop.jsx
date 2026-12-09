@@ -27,7 +27,7 @@ export default function Shop() {
   const key = params.toString();
 
   useEffect(() => {
-    api.get('/categories').then((r) => setCats(r.data)).catch(() => {});
+    api.get('/categories').then((r) => setCats(Array.isArray(r.data) ? r.data : [])).catch(() => setCats([]));
   }, []);
 
   useEffect(() => {
@@ -118,7 +118,7 @@ export default function Shop() {
           <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3">
             {data === null
               ? Array.from({ length: 6 }).map((_, i) => <ProductSkeleton key={i} />)
-              : data.items.map((p) => <ProductCard key={p._id} p={p} />)}
+              : (Array.isArray(data?.items) ? data.items : []).map((p) => <ProductCard key={p._id} p={p} />)}
           </div>
 
           {data?.items.length === 0 && (

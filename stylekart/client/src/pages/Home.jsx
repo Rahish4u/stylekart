@@ -30,14 +30,8 @@ export default function Home() {
   const [items, setItems] = useState(null);
 
   useEffect(() => {
-    api
-      .get("/categories")
-      .then((r) => setCats(r.data))
-      .catch(() => {});
-    api
-      .get("/products", { params: { limit: 8 } })
-      .then((r) => setItems(r.data.items))
-      .catch(() => setItems([]));
+    api.get("/categories").then((r) => setCats(Array.isArray(r.data) ? r.data : [])).catch(() => setCats([]));
+    api.get("/products", { params: { limit: 8 } }).then((r) => setItems(Array.isArray(r.data?.items) ? r.data.items : [])).catch(() => setItems([]));
   }, []);
 
   return (
@@ -121,7 +115,7 @@ export default function Home() {
             </h2>
           </Reveal>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {cats.map((c, i) => (
+            {(Array.isArray(cats) ? cats : []).map((c, i) => (
               <Reveal key={c._id} delay={i * 80}>
                 <Link
                   to={`/shop?category=${c._id}`}
@@ -178,7 +172,7 @@ export default function Home() {
             ? Array.from({ length: 4 }).map((_, i) => (
                 <ProductSkeleton key={i} />
               ))
-            : items.map((p, i) => (
+            : (Array.isArray(items) ? items : []).map((p, i) => (
                 <Reveal key={p._id} delay={(i % 4) * 80}>
                   <ProductCard p={p} />
                 </Reveal>

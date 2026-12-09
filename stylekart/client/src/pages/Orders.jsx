@@ -23,7 +23,7 @@ export const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'nu
 export function OrderList() {
   const [orders, setOrders] = useState(null);
   useEffect(() => {
-    api.get('/orders/mine').then((r) => setOrders(r.data)).catch(() => setOrders([]));
+    api.get('/orders/mine').then((r) => setOrders(Array.isArray(r.data) ? r.data : [])).catch(() => setOrders([]));
   }, []);
 
   return (
@@ -38,7 +38,7 @@ export function OrderList() {
             <Link to="/shop" className={`${btn} mt-6`}>Start shopping</Link>
           </div>
         )}
-        {orders?.map((o) => (
+        {(Array.isArray(orders) ? orders : []).map((o) => (
           <Link key={o._id} to={`/orders/${o._id}`} className="fade-up block rounded-2xl border border-stone-200 p-5 transition hover:border-ink hover:shadow-md">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -126,7 +126,7 @@ export function OrderDetail() {
         <div className="rounded-3xl border border-stone-200 p-6">
           <h2 className="text-xs font-semibold uppercase tracking-widest">Items</h2>
           <div className="mt-4 divide-y divide-stone-100 text-sm">
-            {o.items.map((i) => (
+            {(Array.isArray(o?.items) ? o.items : []).map((i) => (
               <div key={i.productId} className="flex justify-between py-3">
                 <span>{i.name} <span className="text-stone-500">× {i.quantity}</span></span>
                 <span>{inr(i.price * i.quantity)}</span>

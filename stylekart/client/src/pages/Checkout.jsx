@@ -64,7 +64,7 @@ export default function Checkout() {
     </div>
   );
 
-  if (cart.items.length === 0)
+  if (!Array.isArray(cart?.items) || cart.items.length === 0)
     return (
       <div className="py-28 text-center">
         <p className="font-display text-3xl">Your bag is empty</p>

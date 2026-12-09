@@ -9,6 +9,7 @@ export default function Cart() {
   const { user } = useAuth();
   const { cart, setQty, remove } = useCart();
   const toast = useToast();
+  const cartItems = Array.isArray(cart?.items) ? cart.items : [];
 
   const run = async (fn) => {
     try {
@@ -18,7 +19,7 @@ export default function Cart() {
     }
   };
 
-  if (!user || cart.items.length === 0)
+  if (!user || cartItems.length === 0)
     return (
       <div className="fade-up py-28 text-center">
         <ShoppingBag size={48} strokeWidth={1.2} className="mx-auto text-stone-400" />
@@ -28,14 +29,14 @@ export default function Cart() {
       </div>
     );
 
-  const blocked = cart.items.some((i) => !i.available);
+  const blocked = cartItems.some((i) => !i.available);
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-10">
       <h1 className="font-display text-4xl font-semibold">Shopping bag</h1>
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
         <div className="divide-y divide-stone-100">
-          {cart.items.map(({ product: p, quantity, lineTotal, available }) => (
+          {cartItems.map(({ product: p, quantity, lineTotal, available }) => (
             <div key={p._id} className="fade-up flex gap-4 py-6">
               <Link to={`/product/${p._id}`} className="h-32 w-24 shrink-0 overflow-hidden rounded-2xl bg-stone-100">
                 {p.images?.[0] ? <img referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none'; }}src={p.images[0]} alt={p.name} className="h-full w-full object-cover" /> : <Placeholder name={p.name} />}

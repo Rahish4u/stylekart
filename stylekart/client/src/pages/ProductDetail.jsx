@@ -31,7 +31,7 @@ export default function ProductDetail() {
         setP(r.data);
         return api.get('/products', { params: { category: r.data.categoryId?._id, limit: 5 } });
       })
-      .then((r) => setRelated(r.data.items.filter((x) => x._id !== id).slice(0, 4)))
+      .then((r) => setRelated((Array.isArray(r.data?.items) ? r.data.items : []).filter((x) => x._id !== id).slice(0, 4)))
       .catch(() => setNotFound(true));
   }, [id]);
 
@@ -150,7 +150,7 @@ export default function ProductDetail() {
         <section className="mt-24">
           <h2 className="font-display text-3xl font-semibold">You may also like</h2>
           <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
-            {related.map((r) => <ProductCard key={r._id} p={r} />)}
+            {(Array.isArray(related) ? related : []).map((r) => <ProductCard key={r._id} p={r} />)}
           </div>
         </section>
       )}
