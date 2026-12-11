@@ -121,7 +121,7 @@ export default function Shop() {
               : (Array.isArray(data?.items) ? data.items : []).map((p) => <ProductCard key={p._id} p={p} />)}
           </div>
 
-          {data?.items.length === 0 && (
+          {Array.isArray(data?.items) && data.items.length === 0 && (
             <div className="py-24 text-center">
               <p className="font-display text-2xl">No products found</p>
               <p className="mt-2 text-sm text-stone-500">Try a different search or clear the filters.</p>
