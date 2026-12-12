@@ -13,11 +13,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use((req, res, next) => {
-  console.log('REQ:', req.method, req.originalUrl);
-  next();
-});
-
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'StyleKart API chal raha hai' });
 });
