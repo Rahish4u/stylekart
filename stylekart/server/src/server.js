@@ -13,6 +13,11 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.use((req, res, next) => {
+  console.log('REQ:', req.method, req.originalUrl);
+  next();
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'StyleKart API chal raha hai' });
 });
@@ -28,6 +33,5 @@ const PORT = process.env.PORT || 5000;
 connectDB().then(() => {
   app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
-    console.log("LOGIN HIT", req.body?.email)
   });
 });
