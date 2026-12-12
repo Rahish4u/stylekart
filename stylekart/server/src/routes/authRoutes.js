@@ -8,5 +8,4 @@ router.post('/register', register);
 router.post('/login', login);
 router.get('/me', protect, getMe);
 
-console.log("LOGIN HIT", req.body?.email)
 export default router;
